@@ -1,0 +1,1846 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1120" />
+  <title>Entreno Pro · Plan de 5 Días</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --surface-3: #273549;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.3);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #061220;
+      --success: #22c55e;
+      --success-dark: #052e16;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --rest-bg: #1d4ed8;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+      overflow-x: hidden;
+      min-height: 100%;
+    }
+
+    body {
+      padding-bottom: 98px;
+    }
+
+    /* Cabecera fija con cronómetro y pestañas de días */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 17, 32, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px 10px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.76rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 215px;
+    }
+
+    .session-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--success);
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
+    }
+
+    .status-dot.paused {
+      background: var(--warn);
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.6);
+    }
+
+    .session-time {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .toggle-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-3);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .day-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      margin-top: 10px;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .day-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .day-tab {
+      flex: 1 0 auto;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .day-tab.active {
+      background: var(--accent);
+      color: var(--accent-dark);
+      border-color: var(--accent);
+    }
+
+    /* Contenedor principal */
+    .main-view {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-note {
+      margin: 2px 0 0;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Filas de series */
+    .set-row {
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1fr) 74px 36px;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 0;
+      border-top: 1px solid rgba(148, 163, 184, 0.08);
+    }
+
+    .set-row:first-of-type {
+      border-top: none;
+      padding-top: 2px;
+    }
+
+    .set-index {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .field-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .field-input {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 7px 4px;
+      text-align: center;
+      font-size: 0.92rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .field-unit {
+      font-size: 0.66rem;
+      color: var(--muted);
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    .orm-box {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .orm-value {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .orm-label {
+      display: block;
+      font-size: 0.66rem;
+      color: var(--muted);
+    }
+
+    .check-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .check-btn.done {
+      background: var(--success);
+      border-color: var(--success);
+      color: var(--success-dark);
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(148, 163, 184, 0.08);
+    }
+
+    .btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    .btn.success {
+      background: var(--success);
+      border-color: var(--success);
+      color: var(--success-dark);
+    }
+
+    .btn.danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.36);
+      color: #fca5a5;
+    }
+
+    .btn.subtle {
+      background: transparent;
+      border-color: transparent;
+      color: var(--muted);
+      padding: 6px 8px;
+    }
+
+    .session-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    /* Banner flotante de descanso */
+    .rest-banner {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 68px;
+      z-index: 25;
+      background: var(--rest-bg);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      max-width: 756px;
+      margin: 0 auto;
+    }
+
+    .rest-banner.active {
+      display: flex;
+    }
+
+    .rest-caption {
+      font-size: 0.72rem;
+      opacity: 0.9;
+      font-weight: 600;
+    }
+
+    .rest-countdown {
+      font-size: 1.08rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rest-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .rest-btn {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Navegación inferior */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: rgba(11, 17, 32, 0.97);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 2px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+    }
+
+    .list-item {
+      padding: 10px 0;
+      border-top: 1px solid rgba(148, 163, 184, 0.1);
+    }
+
+    .list-item:first-child {
+      border-top: none;
+    }
+
+    .list-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .list-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .list-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .form-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .form-input {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+
+    .summary-textarea {
+      width: 100%;
+      min-height: 190px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.78rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      margin-top: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      z-index: 50;
+      display: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-top">
+      <div style="min-width:0;">
+        <h1 class="brand-title">Entreno Pro</h1>
+        <p class="brand-sub" id="header-subtitle">Día 1 · Pecho, Hombro y Tríceps</p>
+      </div>
+      <div class="session-pill">
+        <span class="status-dot" id="session-dot"></span>
+        <span class="session-time" id="session-clock">00:00:00</span>
+        <button class="toggle-btn" id="session-toggle-btn" type="button" aria-label="Pausar o reanudar sesión">II</button>
+      </div>
+    </div>
+    <div class="day-tabs" id="day-tabs" role="tablist" aria-label="Días de entrenamiento"></div>
+  </header>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <main class="main-view" id="main-view"></main>
+
+  <div class="rest-banner" id="rest-banner" aria-live="polite">
+    <div>
+      <div class="rest-caption">Descanso automático</div>
+      <div class="rest-countdown" id="rest-countdown">02:00</div>
+    </div>
+    <div class="rest-btns">
+      <button class="rest-btn" id="rest-minus-btn" type="button">-15s</button>
+      <button class="rest-btn" id="rest-plus-btn" type="button">+15s</button>
+      <button class="rest-btn" id="rest-done-btn" type="button">Listo</button>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Secciones principales">
+    <button class="nav-btn active" data-tab="routine" type="button">
+      <span>⚡</span>
+      <span>Rutina</span>
+    </button>
+    <button class="nav-btn" data-tab="edit" type="button">
+      <span>✏️</span>
+      <span>Editar</span>
+    </button>
+    <button class="nav-btn" data-tab="history" type="button">
+      <span>📊</span>
+      <span>Historial</span>
+    </button>
+    <button class="nav-btn" data-tab="data" type="button">
+      <span>💾</span>
+      <span>Datos</span>
+    </button>
+  </nav>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "entreno_pro_5dias_state_v1";
+      let memoryFallbackState = null;
+
+      // Plan base de 5 días con ejercicios, series y unidades (reps / seg)
+      const DEFAULT_STATE = {
+        routines: [
+          {
+            id: "day1",
+            shortName: "Día 1",
+            title: "Día 1 · Pecho, Hombro y Tríceps",
+            exercises: [
+              {
+                id: "d1_e1",
+                name: "Press de banca · Barra de pesas",
+                note: "4 series · 50 kg x 10",
+                unit: "reps",
+                setsData: [
+                  { weight: 50, reps: 10 },
+                  { weight: 50, reps: 10 },
+                  { weight: 50, reps: 10 },
+                  { weight: 50, reps: 10 }
+                ]
+              },
+              {
+                id: "d1_e2",
+                name: "Press de banca inclinado · Mancuerna",
+                note: "3x38x10 + 1x38x15",
+                unit: "reps",
+                setsData: [
+                  { weight: 38, reps: 10 },
+                  { weight: 38, reps: 10 },
+                  { weight: 38, reps: 10 },
+                  { weight: 38, reps: 15 }
+                ]
+              },
+              {
+                id: "d1_e3",
+                name: "Apertura de banco · Mancuerna",
+                note: "3 series · 22 kg x 12",
+                unit: "reps",
+                setsData: [
+                  { weight: 22, reps: 12 },
+                  { weight: 22, reps: 12 },
+                  { weight: 22, reps: 12 }
+                ]
+              },
+              {
+                id: "d1_e4",
+                name: "Press de hombros · Barra de pesas",
+                note: "4 series · 28 kg x 10",
+                unit: "reps",
+                setsData: [
+                  { weight: 28, reps: 10 },
+                  { weight: 28, reps: 10 },
+                  { weight: 28, reps: 10 },
+                  { weight: 28, reps: 10 }
+                ]
+              },
+              {
+                id: "d1_e5",
+                name: "Elevación lateral · Mancuerna",
+                note: "3 series · 18 kg x 9",
+                unit: "reps",
+                setsData: [
+                  { weight: 18, reps: 9 },
+                  { weight: 18, reps: 9 },
+                  { weight: 18, reps: 9 }
+                ]
+              },
+              {
+                id: "d1_e6",
+                name: "Extensión de tríceps por encima de la cabeza · Mancuerna",
+                note: "3 series · 21 kg x 11",
+                unit: "reps",
+                setsData: [
+                  { weight: 21, reps: 11 },
+                  { weight: 21, reps: 11 },
+                  { weight: 21, reps: 11 }
+                ]
+              },
+              {
+                id: "d1_e7",
+                name: "Flexión",
+                note: "Peso corporal x 15",
+                unit: "reps",
+                setsData: [{ weight: 0, reps: 15 }]
+              }
+            ]
+          },
+          {
+            id: "day2",
+            shortName: "Día 2",
+            title: "Día 2 · Espalda y Bíceps",
+            exercises: [
+              {
+                id: "d2_e1",
+                name: "Dominada",
+                note: "4 series · Peso corporal x 7",
+                unit: "reps",
+                setsData: [
+                  { weight: 0, reps: 7 },
+                  { weight: 0, reps: 7 },
+                  { weight: 0, reps: 7 },
+                  { weight: 0, reps: 7 }
+                ]
+              },
+              {
+                id: "d2_e2",
+                name: "Remo inclinado · Barra de pesas",
+                note: "4 series · 38 kg x 12",
+                unit: "reps",
+                setsData: [
+                  { weight: 38, reps: 12 },
+                  { weight: 38, reps: 12 },
+                  { weight: 38, reps: 12 },
+                  { weight: 38, reps: 12 }
+                ]
+              },
+              {
+                id: "d2_e3",
+                name: "Peso muerto rumano · Barra de pesas",
+                note: "4 series · 48 kg x 12",
+                unit: "reps",
+                setsData: [
+                  { weight: 48, reps: 12 },
+                  { weight: 48, reps: 12 },
+                  { weight: 48, reps: 12 },
+                  { weight: 48, reps: 12 }
+                ]
+              },
+              {
+                id: "d2_e4",
+                name: "Curl de bíceps · Barra de pesas",
+                note: "3 series · 30 kg x 10",
+                unit: "reps",
+                setsData: [
+                  { weight: 30, reps: 10 },
+                  { weight: 30, reps: 10 },
+                  { weight: 30, reps: 10 }
+                ]
+              },
+              {
+                id: "d2_e5",
+                name: "Curl de martillo · Mancuerna",
+                note: "3 series · 26 kg x 10",
+                unit: "reps",
+                setsData: [
+                  { weight: 26, reps: 10 },
+                  { weight: 26, reps: 10 },
+                  { weight: 26, reps: 10 }
+                ]
+              },
+              {
+                id: "d2_e6",
+                name: "Remo de deltoides trasero inclinado · Mancuerna",
+                note: "4 series · 18 kg x 10",
+                unit: "reps",
+                setsData: [
+                  { weight: 18, reps: 10 },
+                  { weight: 18, reps: 10 },
+                  { weight: 18, reps: 10 },
+                  { weight: 18, reps: 10 }
+                ]
+              },
+              {
+                id: "d2_e7",
+                name: "Pullover · Mancuerna",
+                note: "3 series · 18 kg x 10",
+                unit: "reps",
+                setsData: [
+                  { weight: 18, reps: 10 },
+                  { weight: 18, reps: 10 },
+                  { weight: 18, reps: 10 }
+                ]
+              }
+            ]
+          },
+          {
+            id: "day3",
+            shortName: "Día 3",
+            title: "Día 3 · Core y Comba",
+            exercises: [
+              {
+                id: "d3_e1",
+                name: "Elevación de piernas tumbado",
+                note: "3 series · Peso corporal x 12",
+                unit: "reps",
+                setsData: [
+                  { weight: 0, reps: 12 },
+                  { weight: 0, reps: 12 },
+                  { weight: 0, reps: 12 }
+                ]
+              },
+              {
+                id: "d3_e2",
+                name: "Rueda de abdominales",
+                note: "4 series · Peso corporal x 10",
+                unit: "reps",
+                setsData: [
+                  { weight: 0, reps: 10 },
+                  { weight: 0, reps: 10 },
+                  { weight: 0, reps: 10 },
+                  { weight: 0, reps: 10 }
+                ]
+              },
+              {
+                id: "d3_e3",
+                name: "Plancha",
+                note: "3 series · 60 s",
+                unit: "seg",
+                setsData: [
+                  { weight: 0, reps: 60 },
+                  { weight: 0, reps: 60 },
+                  { weight: 0, reps: 60 }
+                ]
+              },
+              {
+                id: "d3_e4",
+                name: "Plancha lateral",
+                note: "2 series · 30 s",
+                unit: "seg",
+                setsData: [
+                  { weight: 0, reps: 30 },
+                  { weight: 0, reps: 30 }
+                ]
+              },
+              {
+                id: "d3_e5",
+                name: "Saltar a la comba",
+                note: "1 serie · 1000 saltos",
+                unit: "reps",
+                setsData: [{ weight: 0, reps: 1000 }]
+              }
+            ]
+          },
+          {
+            id: "day4",
+            shortName: "Día 4",
+            title: "Día 4 · Pierna",
+            exercises: [
+              {
+                id: "d4_e1",
+                name: "Sentadilla · Barra de pesas",
+                note: "4 series · 72 kg x 8",
+                unit: "reps",
+                setsData: [
+                  { weight: 72, reps: 8 },
+                  { weight: 72, reps: 8 },
+                  { weight: 72, reps: 8 },
+                  { weight: 72, reps: 8 }
+                ]
+              },
+              {
+                id: "d4_e2",
+                name: "Peso muerto rumano · Barra de pesas",
+                note: "4 series · 48 kg x 10",
+                unit: "reps",
+                setsData: [
+                  { weight: 48, reps: 10 },
+                  { weight: 48, reps: 10 },
+                  { weight: 48, reps: 10 },
+                  { weight: 48, reps: 10 }
+                ]
+              },
+              {
+                id: "d4_e3",
+                name: "Elevación de gemelos de pie en escalón · Barra de pesas",
+                note: "3 series · 48 kg x 15",
+                unit: "reps",
+                setsData: [
+                  { weight: 48, reps: 15 },
+                  { weight: 48, reps: 15 },
+                  { weight: 48, reps: 15 }
+                ]
+              },
+              {
+                id: "d4_e4",
+                name: "Zancada hacia atrás · Mancuerna",
+                note: "4 series · 26 kg x 10",
+                unit: "reps",
+                setsData: [
+                  { weight: 26, reps: 10 },
+                  { weight: 26, reps: 10 },
+                  { weight: 26, reps: 10 },
+                  { weight: 26, reps: 10 }
+                ]
+              },
+              {
+                id: "d4_e5",
+                name: "Sentadilla de sumo · Mancuerna",
+                note: "3 series · 21 kg x 11",
+                unit: "reps",
+                setsData: [
+                  { weight: 21, reps: 11 },
+                  { weight: 21, reps: 11 },
+                  { weight: 21, reps: 11 }
+                ]
+              },
+              {
+                id: "d4_e6",
+                name: "Puente de glúteos · Mancuerna",
+                note: "3 series · 21 kg x 10",
+                unit: "reps",
+                setsData: [
+                  { weight: 21, reps: 10 },
+                  { weight: 21, reps: 10 },
+                  { weight: 21, reps: 10 }
+                ]
+              }
+            ]
+          },
+          {
+            id: "day5",
+            shortName: "Día 5",
+            title: "Día 5 · Fuerza y Accesorios",
+            exercises: [
+              {
+                id: "d5_e1",
+                name: "Levantamiento de peso muerto · Barra de pesas",
+                note: "3 series · 62 kg x 10",
+                unit: "reps",
+                setsData: [
+                  { weight: 62, reps: 10 },
+                  { weight: 62, reps: 10 },
+                  { weight: 62, reps: 10 }
+                ]
+              },
+              {
+                id: "d5_e2",
+                name: "Press de banca · Mancuerna",
+                note: "3x36x12 + 1x36x15",
+                unit: "reps",
+                setsData: [
+                  { weight: 36, reps: 12 },
+                  { weight: 36, reps: 12 },
+                  { weight: 36, reps: 12 },
+                  { weight: 36, reps: 15 }
+                ]
+              },
+              {
+                id: "d5_e3",
+                name: "Dominada",
+                note: "3 series · Peso corporal x 6",
+                unit: "reps",
+                setsData: [
+                  { weight: 0, reps: 6 },
+                  { weight: 0, reps: 6 },
+                  { weight: 0, reps: 6 }
+                ]
+              },
+              {
+                id: "d5_e4",
+                name: "Press de hombros · Barra de pesas",
+                note: "3 series · 28 kg x 12",
+                unit: "reps",
+                setsData: [
+                  { weight: 28, reps: 12 },
+                  { weight: 28, reps: 12 },
+                  { weight: 28, reps: 12 }
+                ]
+              },
+              {
+                id: "d5_e5",
+                name: "Remo con un solo brazo doblado · Mancuerna",
+                note: "4 series · 18 kg x 12",
+                unit: "reps",
+                setsData: [
+                  { weight: 18, reps: 12 },
+                  { weight: 18, reps: 12 },
+                  { weight: 18, reps: 12 },
+                  { weight: 18, reps: 12 }
+                ]
+              },
+              {
+                id: "d5_e6",
+                name: "Curl de bíceps inclinado · Mancuerna",
+                note: "1x18x12 + 1x18x14",
+                unit: "reps",
+                setsData: [
+                  { weight: 18, reps: 12 },
+                  { weight: 18, reps: 14 }
+                ]
+              },
+              {
+                id: "d5_e7",
+                name: "Curl de concentración · Mancuerna",
+                note: "2 series · 11 kg x 12",
+                unit: "reps",
+                setsData: [
+                  { weight: 11, reps: 12 },
+                  { weight: 11, reps: 12 }
+                ]
+              },
+              {
+                id: "d5_e8",
+                name: "Dominada de tríceps en banco",
+                note: "3 series · Peso corporal x 10",
+                unit: "reps",
+                setsData: [
+                  { weight: 0, reps: 10 },
+                  { weight: 0, reps: 10 },
+                  { weight: 0, reps: 10 }
+                ]
+              }
+            ]
+          }
+        ],
+        history: [],
+        activeDayId: "day1",
+        editDayId: "day1",
+        defaultRestSeconds: 120,
+        drafts: {}
+      };
+
+      // Copia profunda segura compatible con todos los navegadores móviles
+      function deepClone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      // Carga estado desde localStorage con respaldo seguro en memoria
+      function loadState() {
+        try {
+          if (window.localStorage) {
+            const raw = window.localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              const merged = {
+                routines: Array.isArray(parsed.routines) && parsed.routines.length ? parsed.routines : deepClone(DEFAULT_STATE.routines),
+                history: Array.isArray(parsed.history) ? parsed.history : [],
+                activeDayId: parsed.activeDayId || "day1",
+                editDayId: parsed.editDayId || "day1",
+                defaultRestSeconds: Number(parsed.defaultRestSeconds) > 0 ? Number(parsed.defaultRestSeconds) : 120,
+                drafts: parsed.drafts && typeof parsed.drafts === "object" ? parsed.drafts : {}
+              };
+              memoryFallbackState = deepClone(merged);
+              return merged;
+            }
+          }
+        } catch (err) {
+          // Si localStorage falla o está bloqueado, se usa el respaldo en memoria
+        }
+        if (memoryFallbackState) {
+          return deepClone(memoryFallbackState);
+        }
+        const initial = deepClone(DEFAULT_STATE);
+        memoryFallbackState = deepClone(initial);
+        return initial;
+      }
+
+      // Guarda estado en localStorage y mantiene copia actualizada en memoria
+      function saveState() {
+        try {
+          memoryFallbackState = deepClone(state);
+          if (window.localStorage) {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          }
+        } catch (err) {
+          memoryFallbackState = deepClone(state);
+        }
+      }
+
+      let state = loadState();
+      let currentTab = "routine";
+      let sessionRunning = true;
+      let sessionAccumulatedMs = 0;
+      let sessionSegmentStartMs = Date.now();
+      let restEndTimeMs = null;
+      let restAlertPlayed = false;
+      let plainSummaryText = "";
+      let toastTimerId = null;
+
+      function showToast(message) {
+        const el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = message;
+        el.classList.add("show");
+        if (toastTimerId) clearTimeout(toastTimerId);
+        toastTimerId = setTimeout(function () {
+          el.classList.remove("show");
+        }, 2100);
+      }
+
+      function getDayById(dayId) {
+        for (let i = 0; i < state.routines.length; i++) {
+          if (state.routines[i].id === dayId) return state.routines[i];
+        }
+        return state.routines[0];
+      }
+
+      function ensureDraft(dayId) {
+        const day = getDayById(dayId);
+        if (!state.drafts[day.id] || !Array.isArray(state.drafts[day.id].exercises)) {
+          state.drafts[day.id] = {
+            exercises: day.exercises.map(function (ex) {
+              return {
+                exId: ex.id,
+                name: ex.name,
+                note: ex.note || "",
+                unit: ex.unit || "reps",
+                sets: (ex.setsData || []).map(function (s) {
+                  return {
+                    weight: Number(s.weight) || 0,
+                    reps: Number(s.reps) || 0,
+                    done: false
+                  };
+                })
+              };
+            })
+          };
+        }
+        return state.drafts[day.id];
+      }
+
+      // Fórmula Epley para estimar 1RM (no aplica a series cronometradas en segundos)
+      function calcEstimated1RM(weight, reps, unit) {
+        if (unit === "seg") return null;
+        const w = Number(weight) || 0;
+        const r = Number(reps) || 0;
+        if (w <= 0 || r <= 0) return null;
+        if (r === 1) return Math.round(w * 10) / 10;
+        return Math.round(w * (1 + r / 30) * 10) / 10;
+      }
+
+      function twoDigits(n) {
+        return n < 10 ? "0" + n : String(n);
+      }
+
+      function formatHMS(totalSec) {
+        const sec = Math.max(0, Math.floor(totalSec));
+        const h = Math.floor(sec / 3600);
+        const m = Math.floor((sec % 3600) / 60);
+        const s = sec % 60;
+        return twoDigits(h) + ":" + twoDigits(m) + ":" + twoDigits(s);
+      }
+
+      function formatMMSS(totalSec) {
+        const sec = Math.max(0, Math.ceil(totalSec));
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return twoDigits(m) + ":" + twoDigits(s);
+      }
+
+      function getCurrentSessionSeconds() {
+        const activeMs = sessionRunning ? Math.max(0, Date.now() - sessionSegmentStartMs) : 0;
+        return Math.floor((sessionAccumulatedMs + activeMs) / 1000);
+      }
+
+      function toggleSessionTimer() {
+        const now = Date.now();
+        if (sessionRunning) {
+          sessionAccumulatedMs += Math.max(0, now - sessionSegmentStartMs);
+          sessionRunning = false;
+        } else {
+          sessionSegmentStartMs = now;
+          sessionRunning = true;
+        }
+        updateClocks();
+      }
+
+      function triggerRestFinishedFeedback() {
+        if (restAlertPlayed) return;
+        restAlertPlayed = true;
+        try {
+          if (navigator.vibrate) navigator.vibrate([220, 110, 220]);
+        } catch (err) {}
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            const ctx = new AudioCtx();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(880, ctx.currentTime);
+            gain.gain.setValueAtTime(0.12, ctx.currentTime);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.3);
+          }
+        } catch (err) {}
+        showToast("Descanso completado");
+      }
+
+      function startRestCountdown(seconds) {
+        const durSec = Math.max(5, Number(seconds) || state.defaultRestSeconds || 120);
+        restEndTimeMs = Date.now() + durSec * 1000;
+        restAlertPlayed = false;
+        updateClocks();
+      }
+
+      function adjustRestCountdown(deltaSec) {
+        if (restEndTimeMs === null) return;
+        restEndTimeMs += deltaSec * 1000;
+        if ((restEndTimeMs - Date.now()) > 0) {
+          restAlertPlayed = false;
+        }
+        updateClocks();
+      }
+
+      function stopRestCountdown() {
+        restEndTimeMs = null;
+        restAlertPlayed = false;
+        updateClocks();
+      }
+
+      // Cálculo basado en marcas de tiempo Date.now() para soportar bloqueo de pantalla y segundo plano
+      function updateClocks() {
+        const clockEl = document.getElementById("session-clock");
+        const dotEl = document.getElementById("session-dot");
+        const btnEl = document.getElementById("session-toggle-btn");
+
+        if (clockEl) clockEl.textContent = formatHMS(getCurrentSessionSeconds());
+        if (dotEl) dotEl.classList.toggle("paused", !sessionRunning);
+        if (btnEl) btnEl.textContent = sessionRunning ? "II" : "▶";
+
+        const bannerEl = document.getElementById("rest-banner");
+        const countEl = document.getElementById("rest-countdown");
+        if (!bannerEl || !countEl) return;
+
+        if (restEndTimeMs !== null) {
+          const remainingSec = (restEndTimeMs - Date.now()) / 1000;
+          bannerEl.classList.add("active");
+          if (remainingSec > 0) {
+            countEl.textContent = formatMMSS(remainingSec);
+          } else {
+            countEl.textContent = "00:00";
+            triggerRestFinishedFeedback();
+          }
+        } else {
+          bannerEl.classList.remove("active");
+        }
+      }
+
+      function buildPlainTextSummary() {
+        const lines = [
+          "RESUMEN ENTRENO PRO",
+          "Sesiones registradas: " + state.history.length,
+          ""
+        ];
+
+        for (let i = 0; i < state.history.length; i++) {
+          const item = state.history[i];
+          const dt = new Date(item.date);
+          const dateLabel = isNaN(dt.getTime()) ? String(item.date || "") : dt.toLocaleDateString("es-ES");
+          lines.push(
+            (i + 1) +
+              ". " +
+              (item.dayTitle || item.dayShort || "Entreno") +
+              " (" +
+              dateLabel +
+              ") · Duración: " +
+              formatHMS(item.durationSec || 0) +
+              " · Volumen: " +
+              (item.totalVolume || 0) +
+              " kg"
+          );
+
+          const exList = item.exercises || [];
+          for (let j = 0; j < exList.length; j++) {
+            const ex = exList[j];
+            const setsText = (ex.sets || []).map(function (s, idx) {
+              if (ex.unit === "seg") return "S" + (idx + 1) + ":" + s.reps + "s";
+              if (!s.weight) return "S" + (idx + 1) + ":PCx" + s.reps;
+              return "S" + (idx + 1) + ":" + s.weight + "kgx" + s.reps;
+            });
+            lines.push("  - " + ex.name + ": " + setsText.join(", "));
+          }
+        }
+
+        return lines.join("\n");
+      }
+
+      function copyPlainSummaryToClipboard() {
+        const text = buildPlainTextSummary();
+        plainSummaryText = text;
+        const box = document.getElementById("summary-output");
+        if (box) box.value = text;
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(text).then(
+            function () {
+              showToast("Resumen copiado al portapapeles");
+            },
+            function () {
+              fallbackCopyFromTextarea(text);
+            }
+          );
+        } else {
+          fallbackCopyFromTextarea(text);
+        }
+      }
+
+      function fallbackCopyFromTextarea(text) {
+        try {
+          let temp = document.getElementById("summary-output");
+          let createdTemp = false;
+          if (!temp) {
+            createdTemp = true;
+            temp = document.createElement("textarea");
+            temp.value = text;
+            temp.style.position = "fixed";
+            temp.style.opacity = "0";
+            document.body.appendChild(temp);
+          } else {
+            temp.value = text;
+          }
+          temp.focus();
+          temp.select();
+          const ok = document.execCommand("copy");
+          if (createdTemp) temp.remove();
+          showToast(ok ? "Resumen copiado" : "Selecciona el texto para copiar");
+        } catch (err) {
+          showToast("Selecciona el texto para copiar");
+        }
+      }
+
+      function saveCurrentSession() {
+        const day = getDayById(state.activeDayId);
+        const draft = ensureDraft(day.id);
+        let totalVolume = 0;
+
+        const exercisesSnapshot = draft.exercises.map(function (ex) {
+          const setsSnapshot = ex.sets.map(function (s) {
+            const weight = Number(s.weight) || 0;
+            const reps = Number(s.reps) || 0;
+            if (ex.unit !== "seg" && weight > 0 && reps > 0) {
+              totalVolume += weight * reps;
+            }
+            return {
+              weight: weight,
+              reps: reps,
+              done: Boolean(s.done)
+            };
+          });
+          return {
+            name: ex.name,
+            unit: ex.unit || "reps",
+            sets: setsSnapshot
+          };
+        });
+
+        const record = {
+          id: "session_" + Date.now(),
+          date: new Date().toISOString(),
+          dayId: day.id,
+          dayShort: day.shortName,
+          dayTitle: day.title,
+          durationSec: getCurrentSessionSeconds(),
+          totalVolume: Math.round(totalVolume),
+          exercises: exercisesSnapshot
+        };
+
+        state.history.unshift(record);
+        sessionAccumulatedMs = 0;
+        sessionSegmentStartMs = Date.now();
+        stopRestCountdown();
+        saveState();
+        showToast("Sesión guardada (" + record.totalVolume + " kg)");
+        currentTab = "history";
+        renderApp();
+      }
+
+      function renderDayTabs() {
+        const tabsEl = document.getElementById("day-tabs");
+        if (!tabsEl) return;
+        const selectedDayId = currentTab === "edit" ? state.editDayId : state.activeDayId;
+
+        tabsEl.innerHTML = state.routines
+          .map(function (day) {
+            const activeClass = day.id === selectedDayId ? "day-tab active" : "day-tab";
+            return '<button type="button" class="' + activeClass + '" data-day-id="' + day.id + '">' + day.shortName + "</button>";
+          })
+          .join("");
+
+        const buttons = tabsEl.querySelectorAll(".day-tab");
+        for (let i = 0; i < buttons.length; i++) {
+          buttons[i].addEventListener("click", function () {
+            const chosenId = this.getAttribute("data-day-id");
+            if (currentTab === "edit") {
+              state.editDayId = chosenId;
+            } else {
+              state.activeDayId = chosenId;
+              currentTab = "routine";
+            }
+            saveState();
+            renderApp();
+          });
+        }
+      }
+
+      function renderRoutineTab(container) {
+        const day = getDayById(state.activeDayId);
+        const subtitle = document.getElementById("header-subtitle");
+        if (subtitle) {
+          subtitle.textContent = day.title + " · Descanso " + state.defaultRestSeconds + "s";
+        }
+
+        const draft = ensureDraft(day.id);
+        let html = "";
+
+        for (let exIdx = 0; exIdx < draft.exercises.length; exIdx++) {
+          const ex = draft.exercises[exIdx];
+          let best1RM = 0;
+          for (let sIdx = 0; sIdx < ex.sets.length; sIdx++) {
+            const est = calcEstimated1RM(ex.sets[sIdx].weight, ex.sets[sIdx].reps, ex.unit);
+            if (est && est > best1RM) best1RM = est;
+          }
+
+          html += '<article class="card">';
+          html += '<div class="card-header">';
+          html += '<div style="min-width:0;">';
+          html += '<h2 class="card-title">' + ex.name + "</h2>";
+          if (ex.note) {
+            html += '<p class="card-note">' + ex.note + "</p>";
+          }
+          html += "</div>";
+          if (best1RM > 0) {
+            html += '<span class="badge">1RM ' + best1RM + " kg</span>";
+          } else {
+            html += '<span class="badge">' + (ex.unit === "seg" ? "Segundos" : "Series") + "</span>";
+          }
+          html += "</div>";
+
+          const unitLabel = ex.unit === "seg" ? "seg" : "reps";
+          for (let sIdx = 0; sIdx < ex.sets.length; sIdx++) {
+            const setItem = ex.sets[sIdx];
+            const est1RM = calcEstimated1RM(setItem.weight, setItem.reps, ex.unit);
+            const doneClass = setItem.done ? "check-btn done" : "check-btn";
+
+            html += '<div class="set-row">';
+            html += '<div class="set-index">' + (sIdx + 1) + "</div>";
+            html += '<div class="field-box">';
+            html += '<input class="field-input" type="number" step="0.5" inputmode="decimal" value="' + setItem.weight + '" data-ex="' + exIdx + '" data-set="' + sIdx + '" data-field="weight" aria-label="Peso en kilogramos" />';
+            html += '<span class="field-unit">kg</span>';
+            html += "</div>";
+            html += '<div class="field-box">';
+            html += '<input class="field-input" type="number" step="1" inputmode="numeric" value="' + setItem.reps + '" data-ex="' + exIdx + '" data-set="' + sIdx + '" data-field="reps" aria-label="' + unitLabel + '" />';
+            html += '<span class="field-unit">' + unitLabel + "</span>";
+            html += "</div>";
+            html += '<div class="orm-box">';
+            html += '<span class="orm-value">' + (est1RM ? est1RM + " kg" : "-") + "</span>";
+            html += '<span class="orm-label">1RM est.</span>';
+            html += "</div>";
+            html += '<button type="button" class="' + doneClass + '" data-toggle-ex="' + exIdx + '" data-toggle-set="' + sIdx + '" aria-label="Marcar serie completada">✓</button>';
+            html += "</div>";
+          }
+
+          html += '<div class="card-footer">';
+          html += '<button type="button" class="btn subtle" data-add-set="' + exIdx + '">+ Añadir serie</button>';
+          html += '<button type="button" class="btn subtle" data-remove-set="' + exIdx + '">- Quitar serie</button>';
+          html += "</div>";
+          html += "</article>";
+        }
+
+        html += '<div class="session-actions">';
+        html += '<button type="button" class="btn danger" id="clear-draft-btn" style="flex:1;">Limpiar marcas</button>';
+        html += '<button type="button" class="btn success" id="save-session-btn" style="flex:2;">Guardar sesión</button>';
+        html += "</div>";
+
+        container.innerHTML = html;
+
+        const inputs = container.querySelectorAll(".field-input");
+        for (let i = 0; i < inputs.length; i++) {
+          inputs[i].addEventListener("change", function () {
+            const eIndex = Number(this.getAttribute("data-ex"));
+            const sIndex = Number(this.getAttribute("data-set"));
+            const fieldName = this.getAttribute("data-field");
+            draft.exercises[eIndex].sets[sIndex][fieldName] = Number(this.value) || 0;
+            saveState();
+            renderApp();
+          });
+        }
+
+        const checks = container.querySelectorAll(".check-btn");
+        for (let i = 0; i < checks.length; i++) {
+          checks[i].addEventListener("click", function () {
+            const eIndex = Number(this.getAttribute("data-toggle-ex"));
+            const sIndex = Number(this.getAttribute("data-toggle-set"));
+            const targetSet = draft.exercises[eIndex].sets[sIndex];
+            targetSet.done = !targetSet.done;
+            saveState();
+            if (targetSet.done) {
+              startRestCountdown(state.defaultRestSeconds);
+            }
+            renderApp();
+          });
+        }
+
+        const addSetBtns = container.querySelectorAll("[data-add-set]");
+        for (let i = 0; i < addSetBtns.length; i++) {
+          addSetBtns[i].addEventListener("click", function () {
+            const eIndex = Number(this.getAttribute("data-add-set"));
+            const setsArr = draft.exercises[eIndex].sets;
+            const lastSet = setsArr[setsArr.length - 1] || { weight: 0, reps: 10 };
+            setsArr.push({
+              weight: Number(lastSet.weight) || 0,
+              reps: Number(lastSet.reps) || 0,
+              done: false
+            });
+            saveState();
+            renderApp();
+          });
+        }
+
+        const removeSetBtns = container.querySelectorAll("[data-remove-set]");
+        for (let i = 0; i < removeSetBtns.length; i++) {
+          removeSetBtns[i].addEventListener("click", function () {
+            const eIndex = Number(this.getAttribute("data-remove-set"));
+            const setsArr = draft.exercises[eIndex].sets;
+            if (setsArr.length > 1) {
+              setsArr.pop();
+              saveState();
+              renderApp();
+            } else {
+              showToast("Cada ejercicio necesita al menos 1 serie");
+            }
+          });
+        }
+
+        const clearBtn = document.getElementById("clear-draft-btn");
+        if (clearBtn) {
+          clearBtn.addEventListener("click", function () {
+            delete state.drafts[day.id];
+            ensureDraft(day.id);
+            saveState();
+            renderApp();
+            showToast("Marcas del día reiniciadas");
+          });
+        }
+
+        const saveBtn = document.getElementById("save-session-btn");
+        if (saveBtn) {
+          saveBtn.addEventListener("click", saveCurrentSession);
+        }
+      }
+
+      function renderEditTab(container) {
+        const day = getDayById(state.editDayId);
+        const subtitle = document.getElementById("header-subtitle");
+        if (subtitle) subtitle.textContent = "Editar rutina · " + day.title;
+
+        let html = '<article class="card">';
+        html += '<h2 class="card-title" style="margin-bottom:6px;">Ejercicios de ' + day.shortName + "</h2>";
+        html += '<p class="card-note" style="margin-bottom:8px;">Añade o elimina ejercicios de la plantilla del día</p>';
+
+        if (!day.exercises.length) {
+          html += '<p class="card-note">No hay ejercicios en este día todavía.</p>';
+        } else {
+          for (let i = 0; i < day.exercises.length; i++) {
+            const ex = day.exercises[i];
+            const setCount = Array.isArray(ex.setsData) ? ex.setsData.length : 0;
+            html += '<div class="list-item">';
+            html += '<div class="list-row">';
+            html += '<span class="list-title">' + (i + 1) + ". " + ex.name + "</span>";
+            html += '<button type="button" class="btn danger" data-delete-ex="' + i + '">Eliminar</button>';
+            html += "</div>";
+            html += '<div class="list-meta">' + (ex.note || "Plantilla") + " · " + setCount + " series</div>";
+            html += "</div>";
+          }
+        }
+
+        html += '<div class="form-grid">';
+        html += '<input class="form-input" id="edit-ex-name" type="text" placeholder="Nombre del ejercicio" />';
+        html += '<div class="form-row-3">';
+        html += '<input class="form-input" id="edit-ex-sets" type="number" min="1" max="20" value="3" placeholder="Series" />';
+        html += '<input class="form-input" id="edit-ex-weight" type="number" step="0.5" value="20" placeholder="Peso kg" />';
+        html += '<input class="form-input" id="edit-ex-reps" type="number" min="1" value="10" placeholder="Reps / seg" />';
+        html += "</div>";
+        html += '<select class="form-input" id="edit-ex-unit">';
+        html += '<option value="reps">Unidad: Repeticiones (reps)</option>';
+        html += '<option value="seg">Unidad: Tiempo (seg)</option>';
+        html += "</select>";
+        html += '<button type="button" class="btn primary" id="edit-add-ex-btn">Añadir ejercicio a ' + day.shortName + "</button>";
+        html += "</div>";
+        html += "</article>";
+
+        container.innerHTML = html;
+
+        const delButtons = container.querySelectorAll("[data-delete-ex]");
+        for (let i = 0; i < delButtons.length; i++) {
+          delButtons[i].addEventListener("click", function () {
+            const idx = Number(this.getAttribute("data-delete-ex"));
+            day.exercises.splice(idx, 1);
+            delete state.drafts[day.id];
+            saveState();
+            renderApp();
+            showToast("Ejercicio eliminado");
+          });
+        }
+
+        const addButton = document.getElementById("edit-add-ex-btn");
+        if (addButton) {
+          addButton.addEventListener("click", function () {
+            const nameInput = document.getElementById("edit-ex-name");
+            const name = nameInput ? nameInput.value.trim() : "";
+            if (!name) {
+              showToast("Escribe un nombre para el ejercicio");
+              return;
+            }
+            const setsCount = Math.max(1, Math.min(20, Number(document.getElementById("edit-ex-sets").value) || 3));
+            const weightVal = Number(document.getElementById("edit-ex-weight").value) || 0;
+            const repsVal = Math.max(1, Number(document.getElementById("edit-ex-reps").value) || 10);
+            const unitVal = document.getElementById("edit-ex-unit").value === "seg" ? "seg" : "reps";
+
+            const setsData = [];
+            for (let s = 0; s < setsCount; s++) {
+              setsData.push({ weight: weightVal, reps: repsVal });
+            }
+
+            const noteText =
+              unitVal === "seg"
+                ? setsCount + " series · " + repsVal + " s"
+                : setsCount + " series · " + (weightVal > 0 ? weightVal + " kg x " : "PC x ") + repsVal;
+
+            day.exercises.push({
+              id: day.id + "_ex_" + Date.now(),
+              name: name,
+              note: noteText,
+              unit: unitVal,
+              setsData: setsData
+            });
+
+            delete state.drafts[day.id];
+            saveState();
+            renderApp();
+            showToast("Ejercicio añadido a " + day.shortName);
+          });
+        }
+      }
+
+      function renderHistoryTab(container) {
+        const subtitle = document.getElementById("header-subtitle");
+        if (subtitle) subtitle.textContent = "Historial · " + state.history.length + " sesiones";
+
+        let html = '<article class="card">';
+        html += '<div class="card-header">';
+        html += '<div>';
+        html += '<h2 class="card-title">Sesiones guardadas</h2>';
+        html += '<p class="card-note">Volumen total levantado y duración de cada sesión</p>';
+        html += "</div>";
+        html += '<button type="button" class="btn primary" id="history-copy-btn">Copiar resumen</button>';
+        html += "</div>";
+
+        if (!state.history.length) {
+          html += '<p class="card-note">Aún no has guardado ninguna sesión. Completa series en Rutina y pulsa Guardar sesión.</p>';
+        } else {
+          for (let i = 0; i < state.history.length; i++) {
+            const entry = state.history[i];
+            const dt = new Date(entry.date);
+            const dateStr = isNaN(dt.getTime())
+              ? String(entry.date || "")
+              : dt.toLocaleDateString("es-ES", { day: "2-digit", month: "short", year: "numeric" });
+            const exCount = Array.isArray(entry.exercises) ? entry.exercises.length : 0;
+
+            html += '<div class="list-item">';
+            html += '<div class="list-row">';
+            html += '<span class="list-title">' + (entry.dayTitle || entry.dayShort || "Entrenamiento") + "</span>";
+            html += '<span class="badge">' + (entry.totalVolume || 0) + " kg</span>";
+            html += "</div>";
+            html += '<div class="list-meta">' + dateStr + " · Duración " + formatHMS(entry.durationSec || 0) + " · " + exCount + " ejercicios</div>";
+            html += "</div>";
+          }
+        }
+
+        html += "</article>";
+        container.innerHTML = html;
+
+        const copyBtn = document.getElementById("history-copy-btn");
+        if (copyBtn) {
+          copyBtn.addEventListener("click", copyPlainSummaryToClipboard);
+        }
+      }
+
+      function renderDataTab(container) {
+        const subtitle = document.getElementById("header-subtitle");
+        if (subtitle) subtitle.textContent = "Ajustes, respaldo JSON y texto plano";
+
+        const summaryText = plainSummaryText || buildPlainTextSummary();
+
+        let html = '<article class="card">';
+        html += '<h2 class="card-title">Temporizador de descanso</h2>';
+        html += '<p class="card-note">Duración por defecto al marcar una serie completada (actual: ' + state.defaultRestSeconds + " s)</p>";
+        html += '<div style="display:flex;gap:8px;margin-top:10px;align-items:center;">';
+        html += '<input class="form-input" id="rest-default-input" type="number" min="5" max="900" value="' + state.defaultRestSeconds + '" style="max-width:120px;" />';
+        html += '<button type="button" class="btn primary" id="save-rest-default-btn">Guardar</button>';
+        html += "</div>";
+        html += "</article>";
+
+        html += '<article class="card">';
+        html += '<h2 class="card-title">Copia de seguridad JSON</h2>';
+        html += '<p class="card-note">Exporta tu rutina e historial, importa un respaldo o restaura el plan inicial</p>';
+        html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">';
+        html += '<button type="button" class="btn primary" id="export-json-btn">Exportar JSON</button>';
+        html += '<label class="btn" style="cursor:pointer;">Importar JSON<input type="file" id="import-json-file" accept=".json,application/json" style="display:none;" /></label>';
+        html += '<button type="button" class="btn danger" id="restore-default-btn">Restaurar por defecto</button>';
+        html += "</div>";
+        html += "</article>";
+
+        html += '<article class="card">';
+        html += '<h2 class="card-title">Resumen en texto plano</h2>';
+        html += '<p class="card-note">Copia el registro en texto plano para compartirlo o pegarlo donde necesites</p>';
+        html += '<div style="margin-top:10px;">';
+        html += '<button type="button" class="btn success" id="copy-summary-btn">Copiar resumen en texto plano</button>';
+        html += "</div>";
+        html += '<textarea class="summary-textarea" id="summary-output" readonly>' + summaryText + "</textarea>";
+        html += "</article>";
+
+        container.innerHTML = html;
+
+        const saveRestBtn = document.getElementById("save-rest-default-btn");
+        if (saveRestBtn) {
+          saveRestBtn.addEventListener("click", function () {
+            const val = Number(document.getElementById("rest-default-input").value) || 120;
+            state.defaultRestSeconds = Math.max(5, Math.min(900, val));
+            saveState();
+            renderApp();
+            showToast("Descanso fijado en " + state.defaultRestSeconds + " s");
+          });
+        }
+
+        const exportBtn = document.getElementById("export-json-btn");
+        if (exportBtn) {
+          exportBtn.addEventListener("click", function () {
+            try {
+              const jsonStr = JSON.stringify(state, null, 2);
+              const blob = new Blob([jsonStr], { type: "application/json" });
+              const url = URL.createObjectURL(blob);
+              const link = document.createElement("a");
+              const dateTag = new Date().toISOString().slice(0, 10);
+              link.href = url;
+              link.download = "EntrenoPro_" + dateTag + ".json";
+              document.body.appendChild(link);
+              link.click();
+              link.remove();
+              setTimeout(function () {
+                URL.revokeObjectURL(url);
+              }, 1000);
+              showToast("Respaldo JSON exportado");
+            } catch (err) {
+              showToast("No se pudo exportar el archivo JSON");
+            }
+          });
+        }
+
+        const importInput = document.getElementById("import-json-file");
+        if (importInput) {
+          importInput.addEventListener("change", function (ev) {
+            const file = ev.target.files && ev.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function () {
+              try {
+                const imported = JSON.parse(String(reader.result || "{}"));
+                if (!imported || !Array.isArray(imported.routines) || !imported.routines.length) {
+                  throw new Error("Estructura JSON no válida");
+                }
+                state = {
+                  routines: imported.routines,
+                  history: Array.isArray(imported.history) ? imported.history : [],
+                  activeDayId: imported.activeDayId || "day1",
+                  editDayId: imported.editDayId || "day1",
+                  defaultRestSeconds: Number(imported.defaultRestSeconds) > 0 ? Number(imported.defaultRestSeconds) : 120,
+                  drafts: imported.drafts && typeof imported.drafts === "object" ? imported.drafts : {}
+                };
+                saveState();
+                renderApp();
+                showToast("Respaldo JSON importado");
+              } catch (err) {
+                showToast("El archivo JSON no es válido");
+              }
+            };
+            reader.readAsText(file);
+          });
+        }
+
+        const restoreBtn = document.getElementById("restore-default-btn");
+        if (restoreBtn) {
+          restoreBtn.addEventListener("click", function () {
+            try {
+              if (window.localStorage) window.localStorage.removeItem(STORAGE_KEY);
+            } catch (err) {}
+            state = deepClone(DEFAULT_STATE);
+            sessionAccumulatedMs = 0;
+            sessionSegmentStartMs = Date.now();
+            stopRestCountdown();
+            saveState();
+            renderApp();
+            showToast("Plan restaurado por defecto");
+          });
+        }
+
+        const copySummaryBtn = document.getElementById("copy-summary-btn");
+        if (copySummaryBtn) {
+          copySummaryBtn.addEventListener("click", copyPlainSummaryToClipboard);
+        }
+      }
+
+      function syncBottomNav() {
+        const navButtons = document.querySelectorAll(".nav-btn");
+        for (let i = 0; i < navButtons.length; i++) {
+          const btnTab = navButtons[i].getAttribute("data-tab");
+          navButtons[i].classList.toggle("active", btnTab === currentTab);
+        }
+      }
+
+      function renderApp() {
+        renderDayTabs();
+        syncBottomNav();
+        const mainView = document.getElementById("main-view");
+        if (!mainView) return;
+
+        if (currentTab === "routine") renderRoutineTab(mainView);
+        else if (currentTab === "edit") renderEditTab(mainView);
+        else if (currentTab === "history") renderHistoryTab(mainView);
+        else renderDataTab(mainView);
+
+        updateClocks();
+      }
+
+      const navButtons = document.querySelectorAll(".nav-btn");
+      for (let i = 0; i < navButtons.length; i++) {
+        navButtons[i].addEventListener("click", function () {
+          currentTab = this.getAttribute("data-tab");
+          renderApp();
+        });
+      }
+
+      const sessionToggleBtn = document.getElementById("session-toggle-btn");
+      if (sessionToggleBtn) {
+        sessionToggleBtn.addEventListener("click", toggleSessionTimer);
+      }
+
+      const restMinusBtn = document.getElementById("rest-minus-btn");
+      if (restMinusBtn) {
+        restMinusBtn.addEventListener("click", function () {
+          adjustRestCountdown(-15);
+        });
+      }
+
+      const restPlusBtn = document.getElementById("rest-plus-btn");
+      if (restPlusBtn) {
+        restPlusBtn.addEventListener("click", function () {
+          adjustRestCountdown(15);
+        });
+      }
+
+      const restDoneBtn = document.getElementById("rest-done-btn");
+      if (restDoneBtn) {
+        restDoneBtn.addEventListener("click", stopRestCountdown);
+      }
+
+      document.addEventListener("visibilitychange", updateClocks);
+      window.addEventListener("focus", updateClocks);
+      setInterval(updateClocks, 250);
+
+      renderApp();
+    })();
+  </script>
+</body>
+</html>
